@@ -1,0 +1,54 @@
+========================================
+ 这个 U 盘里有什么（2026-12-27 版）
+========================================
+
+【开机怎么选】
+插上 U 盘 → 开机 → 按 F11（或 F8）选 U 盘启动
+→ 出现深色「System Boot Center」图标菜单：
+
+  1  Ubuntu Kylin 24.04   Full Desktop      ← 企鹅图标，完整桌面（推荐）
+  2  Android              Android-x86/Bliss ← 安卓机器人图标（放了 ISO 才有）
+  3  Repair Console       browser            ← 扳手图标，开机直接进修复台
+  4  Try Ubuntu Kylin     no save            ← 循环箭头，试用不保存
+  5  Safe Graphics        nomodeset          ← 盾牌，黑屏/花屏时用这个
+  6  Ubuntu Kylin         legacy layout      ← 保底项，万一 1 项起不来用这个
+
+20 秒不操作自动进第 1 项。
+上下方向键选，回车进入。
+
+
+【文件夹怎么分类】
+  kylin\     优麒麟 Linux 本体（casper / dists / pool / install / .disk）
+  android\   Android 系统（kernel / initrd.img / system.sfs）
+  repair\    浏览器修复台（index.html 等，直接双击也能看）
+  apps\      预装软件安装包（Edge 的 deb）
+  boot\grub\ 启动菜单与主题（themes\doubao 是我画的图标）
+  EFI\       UEFI 引导文件
+
+
+【修复台怎么进】
+  最稳：开机菜单选 3
+  桌面里：装过一次 install-repair-mode.sh 后按 Alt+Esc（备用 Ctrl+Alt+R）
+  临时：文件管理器进 repair，双击 index.html
+  命令行：sudo bash /cdrom/repair/start-kiosk.sh
+  退出修复台：Ctrl+Esc，或右上角 ✕
+
+
+【Android 怎么放进去】
+  镜像站（SourceForge / OSDN）现在被 Cloudflare 拦着，脚本下不来。
+  你自己下好 ISO 后，有两种办法：
+   1) 双击运行  android\整合Android.ps1
+      （或者：右键 → 使用 PowerShell 运行）
+   2) 把 ISO 路径告诉豆包，让它来跑
+  放好之后，开机菜单第 2 项会自动出现（判断条件就是 android\kernel）。
+
+  注意：12 代酷睿 i3-12100 + UHD 730 建议用 Bliss OS 15/16（内核 6.x）。
+  Android-x86 9.0（内核 4.19）认不出这代核显，基本是黑屏。
+
+
+【持久化（能不能存住装的东西）】
+  U 盘根目录要有 casper-rw 这个文件，才会有"记忆"。
+  现在还没有 → 在 U 盘系统里跑一次：
+      sudo bash /cdrom/make-persist.sh
+      sudo reboot
+  之后装的软件、改的桌面、Alt+Esc 热键才会留下来。
