@@ -1,0 +1,8 @@
+﻿把 Android 的 ISO 放到这里，然后双击「整合Android.ps1」。
+
+推荐镜像（12 代酷睿 / UHD 730 请用内核 6.x 的版本）：
+  Bliss OS 15.x / 16.x   → https://blissos.org
+  Android-x86 9.0-r2     → 老内核 4.19，这台机器基本黑屏，不建议
+
+整合完成后，本文件夹里会出现 kernel、initrd.img、system.sfs，
+开机图标菜单的第 2 项（安卓机器人图标）就会自动出现。
