@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豆包修复系统 · 浏览器版</title>
+<style>
+:root{
+  --accent:#0078d7; --accent2:#106ebe; --bg:#f3f3f3; --panel:#ffffff;
+  --line:#dcdcdc; --text:#1f1f1f; --muted:#6b6b6b;
+  --ok:#107c10; --warn:#c07800; --bad:#c42b1c;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  font-size:14px;color:var(--text);background:#e9eef4;overflow:hidden;
+}
+.win{height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.titlebar{
+  height:44px;flex:0 0 44px;background:#ffffffee;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+  backdrop-filter:blur(6px);
+}
+.tb-left{display:flex;align-items:center;gap:10px}
+.logo{
+  width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:15px
+}
+.title{font-weight:600;letter-spacing:.3px}
+.tb-right{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.led{width:9px;height:9px;border-radius:50%;background:#bbb;box-shadow:0 0 0 3px #0000000d}
+.led.ok{background:var(--ok)} .led.bad{background:var(--bad)} .led.mid{background:var(--warn)}
+.body{flex:1;display:flex;min-height:0}
+.nav{
+  width:196px;flex:0 0 196px;background:#f7f9fb;border-right:1px solid var(--line);
+  padding:12px 10px;display:flex;flex-direction:column;gap:6px;overflow:auto
+}
+.navbtn{
+  text-align:left;border:1px solid transparent;background:transparent;color:#222;
+  padding:10px 12px;border-radius:6px;font-size:14px;cursor:pointer;font-family:inherit
+}
+.navbtn:hover{background:#e8f1fb}
+.navbtn.active{background:#dceafa;border-color:#b9d6f5;font-weight:600;color:var(--accent2)}
+.content{flex:1;min-width:0;overflow:auto;padding:18px 22px 40px}
+.tab{display:none} .tab.active{display:block}
+h2{font-size:19px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 14px;
+  box-shadow:0 1px 2px #0000000a
+}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.btn{
+  font-family:inherit;font-size:14px;padding:8px 16px;border-radius:5px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;cursor:pointer
+}
+button.btn:hover{background:var(--accent2)}
+button.btn.ghost{background:#fff;color:#222;border-color:#c8c8c8}
+button.btn.ghost:hover{background:#f2f2f2}
+button.btn:disabled{opacity:.55;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #eee}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;line-height:19px}
+.pill.ok{background:#e6f4e6;color:var(--ok)}
+.pill.bad{background:#fbe9e7;color:var(--bad)}
+.pill.mid{background:#fff4e0;color:var(--warn)}
+.pill.info{background:#e8f0fe;color:var(--accent2)}
+code,pre{font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:13px}
+pre{
+  background:#1e1e1e;color:#e6e6e6;padding:12px 14px;border-radius:6px;overflow:auto;margin:8px 0 0;
+  white-space:pre-wrap;word-break:break-all
+}
+.cmd{position:relative;margin:8px 0 0}
+.cmd pre{margin:0;padding-right:96px}
+.cmd .copy{
+  position:absolute;top:8px;right:8px;font-size:12px;padding:4px 10px;border-radius:4px;
+  border:1px solid #555;background:#2d2d2d;color:#ddd;cursor:pointer;font-family:inherit
+}
+.cmd .copy:hover{background:#3d3d3d}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 18px}
+.kv div{font-size:13.5px}
+.kv b{color:var(--muted);font-weight:600;display:block;font-size:12.5px;margin-bottom:2px}
+.tip{border-left:3px solid var(--accent);background:#f4f8fd;padding:10px 14px;border-radius:0 6px 6px 0;margin:10px 0;font-size:13.5px}
+.tip.warn{border-color:var(--warn);background:#fff8ec}
+.tip.bad{border-color:var(--bad);background:#fdf1ef}
+.faq{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;background:#fff}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:14px}
+.faq[open] summary{border-bottom:1px solid var(--line)}
+.faq .in{padding:12px 16px;font-size:13.5px;line-height:1.7;color:#333}
+.statusbar{
+  height:30px;flex:0 0 30px;border-top:1px solid var(--line);background:#fbfbfb;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12.5px;color:var(--muted)
+}
+textarea{
+  width:100%;min-height:260px;font-family:Consolas,monospace;font-size:12.5px;
+  border:1px solid var(--line);border-radius:6px;padding:10px;resize:vertical;background:#fcfcfc
+}
+ul.clean{margin:6px 0 0;padding-left:20px;line-height:1.85}
+.diskbox{border:1px solid #e6e6e6;border-radius:6px;padding:10px 12px;margin:8px 0}
+.diskbox .t{font-weight:600;margin-bottom:4px}
+.bar{height:6px;border-radius:3px;background:#eee;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar i.hi{background:var(--bad)} .bar i.mid{background:var(--warn)}
+.mono{font-family:Consolas,monospace}
+.exitbtn{
+  font-family:inherit;font-size:12.5px;padding:5px 12px;border-radius:5px;cursor:pointer;
+  border:1px solid #d9534f;background:#fff;color:#c42b1c
+}
+.exitbtn:hover{background:#fdecea;color:#a12217}
+.overlay{
+  position:fixed;inset:0;background:#1b1b1bcc;display:none;place-items:center;z-index:999
+}
+.overlay.show{display:grid}
+.ovcard{
+  background:#fff;border-radius:10px;padding:26px 30px;max-width:520px;line-height:1.8;
+  box-shadow:0 18px 50px #0006
+}
+.ovcard h3{margin:0 0 8px;font-size:18px}
+.ovcard ul{margin:8px 0 16px;padding-left:22px}
+@media (max-width:820px){
+  .nav{width:60px;flex:0 0 60px;padding:8px 6px}
+  .navbtn{font-size:0;padding:12px 0;text-align:center}
+  .navbtn::first-letter{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="titlebar">
+    <div class="tb-left"><span class="logo">🛠</span><span class="title">豆包修复系统 · 浏览器版</span></div>
+    <div class="tb-right">
+      <button id="btnExit" class="exitbtn" title="退出修复系统（Ctrl+Esc）">✕ 退出</button>
+      <span id="netLed" class="led"></span><span id="netText">检测中…</span>
+    </div>
+  </div>
+  <div class="body">
+    <aside class="nav">
+      <button class="navbtn active" data-tab="net">🌐 网络体检</button>
+      <button class="navbtn" data-tab="sys">💻 系统读取</button>
+      <button class="navbtn" data-tab="boot">🧭 引导修复</button>
+      <button class="navbtn" data-tab="faq">❓ 常见故障</button>
+      <button class="navbtn" data-tab="report">📄 诊断报告</button>
+    </aside>
+    <main class="content">
+
+      <!-- 网络体检 -->
+      <section id="tab-net" class="tab active">
+        <h2>网络体检</h2>
+        <p class="sub">不装任何软件、不联网就能打开的诊断台。点一下，它会真的去访问几个站点，判断你这台机器到底能不能上网、卡在哪一步。</p>
+        <div class="card">
+          <div class="row">
+            <button class="btn" id="btnProbe">开始体检</button>
+            <button class="btn ghost" id="btnProbe2">重新测一次</button>
+            <span id="probeHint" class="mono" style="color:#6b6b6b"></span>
+          </div>
+          <table id="probeTable" style="margin-top:14px">
+            <thead><tr><th style="width:34%">目标</th><th style="width:16%">结果</th><th style="width:16%">耗时</th><th>说明</th></tr></thead>
+            <tbody><tr><td colspan="4" style="color:#8a8a8a">还没有开始检测。</td></tr></tbody>
+          </table>
+        </div>
+        <div id="netVerdict"></div>
+        <div id="netFix"></div>
+        <div class="tip">浏览器只能证明“这台机器能不能出网”，看不到网卡驱动、IP、DNS 的原始状态。要看到这些，去「系统读取」导入本机报告（U 盘里带采集脚本）。</div>
+      </section>
+
+      <!-- 系统读取 -->
+      <section id="tab-sys" class="tab">
+        <h2>系统读取</h2>
+        <p class="sub">U 盘里带了采集脚本：Windows 上双击 <span class="mono">collect-windows.ps1</span> 会生成 <span class="mono">report.json</span>；选它，页面就能把整台机器读出来并给出结论。</p>
+        <div class="card">
+          <div class="row">
+            <input type="file" id="fileSys" accept=".json,.txt" style="display:none">
+            <button class="btn" id="btnPick">选择 report.json / 文本报告</button>
+            <button class="btn ghost" id="btnPickClear">清空</button>
+            <span id="sysHint" style="color:#6b6b6b"></span>
+          </div>
+        </div>
+        <div id="sysOut"></div>
+      </section>
+
+      <!-- 引导修复 -->
+      <section id="tab-boot" class="tab">
+        <h2>引导修复</h2>
+        <p class="sub">本机 Windows 进不去、开机直接跳 BIOS、或提示“找不到可启动设备”时，按顺序做这几步。命令在修复环境（WinPE / 这台 U 盘里的 Windows 恢复环境）的命令提示符里执行。</p>
+
+        <div class="card">
+          <h3>第 1 步：先确认磁盘和分区还在</h3>
+          <p style="margin:0;color:#444">看硬盘有没有被识别、系统盘是不是还占着原来的大小。机械硬盘有异响、SSD 掉盘，就先别修引导，先换线/换口再试。</p>
+          <div class="cmd" data-cmd="diskpart"><pre>diskpart
+list disk
+select disk 0
+list partition
+list volume
+exit</pre><button class="copy">复制</button></div>
+        </div>
+
+        <div class="card">
+          <h3>第 2 步：重建引导文件（UEFI 机器最常见的一步）</h3>
+          <p style="margin:0;color:#444">假设 Windows 装在 C:，EFI 分区是 S:（用第 1 步的 list volume 找到那个 100~300MB 的 FAT32 分区，给它分配盘符）。</p>
+          <div class="cmd"><pre>diskpart
+select volume 2
+assign letter=S
+exit
+bcdboot C:\Windows /s S: /f UEFI /l zh-cn</pre><button class="copy">复制</button></div>
+          <div class="tip warn">提示 “Failure when attempting to copy boot files” 通常是 C: 盘符没对上：进 C: 敲 <span class="mono">dir</span>，能看到 <span class="mono">Windows</span> 文件夹才是系统盘。</div>
+        </div>
+
+        <div class="card">
+          <h3>第 3 步：传统（Legacy）引导的机器</h3>
+          <div class="cmd"><pre>bootrec /fixmbr
+bootrec /fixboot
+bootrec /scanos
+bootrec /rebuildbcd</pre><button class="copy">复制</button></div>
+          <div class="tip">/fixboot 报 “拒绝访问” 是正常现象（新系统保护），跳过后继续跑 /rebuildbcd 往往就能进系统。</div>
+        </div>
+
+        <div class="card">
+          <h3>第 4 步：能进系统但一直蓝屏 / 报错</h3>
+          <div class="cmd"><pre>sfc /scannow
+DISM /Online /Cleanup-Image /RestoreHealth
+chkdsk C: /f /r</pre><button class="copy">复制</button></div>
+        </div>
+
+        <div class="card">
+          <h3>第 5 步：BIOS 里必须对上的三项（GALAX H610M 这类主板）</h3>
+          <ul class="clean">
+            <li><b>Boot Mode</b>：装的是 UEFI 系统就选 UEFI，别切 Legacy（CSM）。</li>
+            <li><b>Secure Boot</b>：装 Windows 11 必须开；在这台 U 盘上启动 Linux 时如果卡住，可以临时关掉。</li>
+            <li><b>Boot Option #1</b>：确认第一启动项是 Windows Boot Manager，而不是刚插上的 U 盘。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 常见故障 -->
+      <section id="tab-faq" class="tab">
+        <h2>常见故障</h2>
+        <p class="sub">按症状找，别一条条试。每条都是“先判断、再动手”的顺序。</p>
+
+        <details class="faq" open><summary>能连 Wi-Fi 但打不开网页</summary>
+          <div class="in">
+            先看「网络体检」：全部不通＝真的没出网；只有部分不通＝多是被代理/防火墙拦了。<br>
+            ① 关掉系统代理（设置 → 网络和 Internet → 代理 → 全部关闭）；<br>
+            ② 刷 DNS：<span class="mono">ipconfig /flushdns</span>，再把 DNS 手动改成 <span class="mono">223.5.5.5 / 1.1.1.1</span>；<br>
+            ③ 重置网络栈：<span class="mono">netsh winsock reset</span> + <span class="mono">netsh int ip reset</span>，然后重启；<br>
+            ④ 还不行就换手机热点试——能上就是路由器/宽带的问题，不是电脑的问题。
+          </div>
+        </details>
+
+        <details class="faq"><summary>插上 U 盘，BIOS 里看不到它</summary>
+          <div class="in">换到机箱后面板（直连主板）的 USB 口；BIOS 里把 <span class="mono">USB Legacy / XHCI Hand-off</span> 打开；<span class="mono">Fast Boot</span> 关掉。Rufus 做的启动盘在 UEFI 下应显示为 “UEFI: 你的U盘名”。</div>
+        </details>
+
+        <details class="faq"><summary>开机直接进 BIOS，不进系统</summary>
+          <div class="in">多半是引导项丢了或硬盘没被认到。用「引导修复」第 1、2 步；如果 list disk 里根本没有那块硬盘，是硬件/接触问题，先查线。</div>
+        </details>
+
+        <details class="faq"><summary>系统时间每次都错</summary>
+          <div class="in">主板纽扣电池（CR2032）没电了，换一颗。换了还错就同步时间：<span class="mono">w32tm /resync</span>，并在“设置 → 时间和语言”里打开自动同步。</div>
+        </details>
+
+        <details class="faq"><summary>蓝屏，代码看不懂</summary>
+          <div class="in">记下停止代码（如 <span class="mono">IRQL_NOT_LESS_OR_EQUAL</span>）。新装过驱动/内存条就先撤掉；再跑 <span class="mono">sfc /scannow</span> 和 <span class="mono">chkdsk C: /f</span>。频繁蓝屏且代码乱变，优先怀疑内存和供电。</div>
+        </details>
+
+        <details class="faq"><summary>能上网但特别慢</summary>
+          <div class="in">「网络体检」里看各项耗时：全都 2 秒以上 → 线路/运营商问题；只有某个域名慢 → 那个站点或 DNS 的问题。本机跑 <span class="mono">ping 223.5.5.5 -t</span>，看有没有丢包和忽高忽低的延迟。</div>
+        </details>
+
+        <details class="faq"><summary>怀疑中毒了</summary>
+          <div class="in">先断网再扫。这台 U 盘里已经装好 ClamAV/ClamTK：能进系统就用它扫整个磁盘；进不去系统，就把硬盘拆下来接在 U 盘系统上扫挂载点。</div>
+        </details>
+
+        <details class="faq"><summary>风扇狂转 / 一开机就 90℃</summary>
+          <div class="in">先看是不是有进程占满 CPU：任务管理器 → 排序。空载还热，就是散热器松了或硅脂干了，清灰重涂。</div>
+        </details>
+
+        <details class="faq"><summary>忘记 Windows 密码</summary>
+          <div class="in">本地账户可以用 PE 里的密码重置工具（离线改 SAM）；微软账户登录的机器改密码必须联网走官网找回。BitLocker 开着的话，先找到恢复密钥再动。</div>
+        </details>
+
+        <details class="faq"><summary>装了双系统，开机没有选择菜单</summary>
+          <div class="in">Windows 的引导被 Linux 覆盖，或 /etc/grub.d 里 os-prober 没开。进 Linux 执行 <span class="mono">sudo update-grub</span>；如果连 GRUB 都没了，用这台 U 盘的 Linux 进 Live，<span class="mono">sudo grub-install</span> 重装。</div>
+        </details>
+      </section>
+
+      <!-- 诊断报告 -->
+      <section id="tab-report" class="tab">
+        <h2>诊断报告</h2>
+        <p class="sub">把这次体检和读到的系统信息合成一份纯文本，方便发给别人或者留档。</p>
+        <div class="card">
+          <div class="row">
+            <button class="btn" id="btnMakeReport">生成报告</button>
+            <button class="btn ghost" id="btnCopyReport">复制</button>
+            <button class="btn ghost" id="btnSaveReport">保存为 txt</button>
+          </div>
+          <textarea id="reportBox" readonly placeholder="点「生成报告」"></textarea>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <div class="statusbar"><span id="sbLeft">就绪</span><span id="sbRight">本地运行 · Ctrl+Esc 退出</span></div>
+</div>
+
+<div id="exitOverlay" class="overlay">
+  <div class="ovcard">
+    <h3>已尝试退出修复系统</h3>
+    <p>如果这个窗口还没关掉，用下面任一种方式：</p>
+    <ul>
+      <li>按 <b>Alt + F4</b>（窗口模式下有效）</li>
+      <li>或点右上角 <b>✕ 退出</b> 再试一次</li>
+      <li>或按 <b>Ctrl + Alt + F1</b> 切到字符界面，登录后执行 <span class="mono">pkill -f edge</span></li>
+    </ul>
+    <button class="btn" id="btnExit2">再试一次关闭窗口</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+var state = { probes: [], sys: null, raw: "", verdict: null, startedAt: null };
+
+/* ---------- 导航 ---------- */
+$$(".navbtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$(".navbtn").forEach(function(x){ x.classList.remove("active"); });
+    $$(".tab").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    var t = document.getElementById("tab-" + b.dataset.tab);
+    if (t) t.classList.add("active");
+    $(".content").scrollTop = 0;
+  });
+});
+
+/* ---------- 复制按钮 ---------- */
+function copyText(txt, btn){
+  var done = function(){ if(btn){ var o = btn.textContent; btn.textContent = "已复制"; setTimeout(function(){ btn.textContent = o; }, 1200); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest(".copy") : null;
+  if (b) {
+    var box = b.parentNode.querySelector("pre");
+    if (box) copyText(box.textContent, b);
+  }
+});
+
+/* ---------- 网络探针 ---------- */
+var PROBES = [
+  { name: "百度", url: "https://www.baidu.com/favicon.ico", desc: "国内基础连通性" },
+  { name: "微软 Edge 源", url: "https://packages.microsoft.com/", desc: "系统更新/装软件能不能下" },
+  { name: "Cloudflare 出口探测", url: "https://www.cloudflare.com/cdn-cgi/trace", cors: true, optional: true, desc: "取出口公网 IP（被墙不算故障）" },
+  { name: "GitHub API", url: "https://api.github.com/", desc: "国外站点" },
+  { name: "抖音", url: "https://www.douyin.com/favicon.ico", desc: "常见视频站" }
+];
+
+function probeOne(p){
+  return new Promise(function(resolve){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 6000);
+    var t0 = performance.now();
+    fetch(p.url, { mode: p.cors ? "cors" : "no-cors", cache: "no-store", signal: ctrl.signal, credentials: "omit" })
+      .then(function(r){
+        clearTimeout(timer);
+        var out = { name: p.name, desc: p.desc, optional: !!p.optional, ok: true, ms: Math.round(performance.now() - t0), body: "" };
+        if (p.cors) {
+          out.status = r.status;
+          return r.text().then(function(txt){ out.body = txt.slice(0, 400); resolve(out); },
+                               function(){ resolve(out); });
+        }
+        resolve(out);
+      })
+      .catch(function(err){
+        clearTimeout(timer);
+        resolve({ name: p.name, desc: p.desc, optional: !!p.optional, ok: false, ms: Math.round(performance.now() - t0),
+                  err: (err && err.name) === "AbortError" ? "超时(6s)" : String((err && err.message) || err) });
+      });
+  });
+}
+
+function setLed(cls, text){
+  var led = $("#netLed"); led.className = "led " + cls;
+  $("#netText").textContent = text;
+}
+
+function runProbes(){
+  state.startedAt = new Date();
+  $("#btnProbe").disabled = true;
+  $("#probeHint").textContent = "正在访问 5 个目标…";
+  var tb = $("#probeTable").querySelector("tbody");
+  tb.innerHTML = PROBES.map(function(p){
+    return '<tr><td>' + p.name + '</td><td><span class="pill info">测试中</span></td><td>—</td><td style="color:#8a8a8a">' + p.desc + '</td></tr>';
+  }).join("");
+  setLed("", "检测中…");
+
+  Promise.all(PROBES.map(probeOne)).then(function(res){
+    state.probes = res;
+    var counted = res.filter(function(r){ return !r.optional; });
+    var total = counted.length;
+    var okCount = counted.filter(function(r){ return r.ok; }).length;
+    tb.innerHTML = res.map(function(r){
+      var pill;
+      if (r.ok) pill = '<span class="pill ok">通</span>';
+      else if (r.optional) pill = '<span class="pill mid">不通 · 可选</span>';
+      else pill = '<span class="pill bad">不通</span>';
+      var extra = r.ok ? (r.desc || "") : (r.optional ? "这个探测点在国内常被拦，不作为故障判断" : (r.err || ""));
+      return '<tr><td>' + r.name + '</td><td>' + pill + '</td><td class="mono">' + r.ms + ' ms</td><td style="color:#6b6b6b">' + extra + '</td></tr>';
+    }).join("");
+    $("#btnProbe").disabled = false;
+
+    var avg = counted.filter(function(r){ return r.ok; }).reduce(function(a,b){ return a + b.ms; }, 0) / (okCount || 1);
+    var v, cls;
+    if (okCount === 0) { v = "没有出网：4 个核心目标全部失败，这台机器现在上不了网。"; cls = "bad"; setLed("bad", "离线"); }
+    else if (okCount < total) { v = "网络不稳定：" + okCount + "/" + total + " 通，平均 " + Math.round(avg) + " ms。可能有代理、防火墙或 DNS 拦截。"; cls = "mid"; setLed("mid", "部分可用"); }
+    else { v = "能上网：" + okCount + "/" + total + " 全部通，平均 " + Math.round(avg) + " ms。" + (avg > 1500 ? "延迟偏高，线路或路由器可能有问题。" : "速度正常。"); cls = "ok"; setLed("ok", "在线"); }
+    state.verdict = { okCount: okCount, total: total, avg: Math.round(avg), text: v, cls: cls };
+
+    $("#netVerdict").innerHTML = '<div class="tip ' + (cls === "bad" ? "bad" : (cls === "mid" ? "warn" : "")) + '"><b>结论：</b>' + v + '</div>';
+
+    var ipRow = res.filter(function(r){ return r.name.indexOf("Cloudflare") === 0 && r.body; })[0];
+    if (ipRow) {
+      var m = /ip=([0-9a-fA-F.:]+)/.exec(ipRow.body);
+      if (m) $("#netVerdict").innerHTML += '<div class="tip">出口 IP：<span class="mono">' + m[1] + '</span>（这是运营商 NAT 后的公网地址）</div>';
+    }
+
+    var fixes = [];
+    if (okCount === 0) {
+      fixes.push({ h: "按顺序试，别跳步", cmds: [
+        "ipconfig /flushdns\nipconfig /release\nipconfig /renew",
+        "netsh winsock reset\nnetsh int ip reset\n（然后重启）",
+        "ping 223.5.5.5\n（能 ping 通 = 有网但 DNS/网页层有问题；不通 = 线路或网卡问题）"
+      ], note: "Wi-Fi 显示已连接但这样还不通：把 DNS 手动改成 223.5.5.5 和 1.1.1.1，并关掉系统代理。" });
+    } else if (okCount < total) {
+      fixes.push({ h: "部分站点不通，优先怀疑这三样", cmds: [
+        "netsh winhttp reset proxy",
+        "ipconfig /flushdns",
+        "netsh advfirewall reset\n（会重置防火墙规则，确认后再执行）"
+      ], note: "如果只有国外站点不通，是线路问题，不是这台电脑坏了。" });
+    } else if (avg > 1500) {
+      fixes.push({ h: "能通但慢", cmds: [
+        "ping 223.5.5.5 -t\n（看丢包率和延迟抖动）",
+        "tracert 223.5.5.5"
+      ], note: "延迟从第一跳就高 = 路由器/网线问题；后面才高 = 运营商。" });
+    }
+    $("#netFix").innerHTML = fixes.map(function(f){
+      return '<div class="card"><h3>' + f.h + '</h3>' + f.cmds.map(function(c){
+        return '<div class="cmd"><pre>' + c + '</pre><button class="copy">复制</button></div>';
+      }).join("") + '<div class="tip">' + f.note + '</div></div>';
+    }).join("");
+    $("#probeHint").textContent = "完成于 " + new Date().toLocaleTimeString();
+    $("#sbLeft").textContent = v;
+  });
+}
+
+$("#btnProbe").addEventListener("click", runProbes);
+$("#btnProbe2").addEventListener("click", runProbes);
+
+/* ---------- 系统读取 ---------- */
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>]/g, function(c){ return ({ "&":"&amp;","<":"&lt;",">":"&gt;" })[c]; }); }
+
+function kv(obj){
+  return '<div class="kv">' + Object.keys(obj).map(function(k){
+    return '<div><b>' + k + '</b>' + esc(obj[k] == null || obj[k] === "" ? "—" : obj[k]) + '</div>';
+  }).join("") + '</div>';
+}
+
+function renderSys(d){
+  var out = [];
+  var o = d.os || {};
+  out.push('<div class="card"><h3>系统</h3>' + kv({
+    "名称": o.caption, "版本": o.version, "内部版本": o.build, "架构": o.arch,
+    "安装时间": o.installDate, "上次开机": o.lastBoot,
+    "已运行": d.uptimeMin ? (d.uptimeMin < 60 ? d.uptimeMin + " 分钟" : Math.round(d.uptimeMin/60) + " 小时") : "",
+    "时区": o.timezone, "区域": o.locale
+  }) + '</div>');
+
+  var f = d.firmware || {};
+  var sbTxt = f.secureBoot === true ? "已开启" : (f.secureBoot === false ? "已关闭" : "未知");
+  out.push('<div class="card"><h3>固件与启动</h3>' + kv({
+    "启动模式": f.mode, "Secure Boot": sbTxt, "主板": (d.board && d.board.name) || "", "BIOS": (d.board && d.board.bios) || ""
+  }) + '</div>');
+
+  var c = d.cpu || {}, m = d.memory || {};
+  out.push('<div class="card"><h3>硬件</h3>' + kv({
+    "CPU": c.name, "核心/线程": (c.cores || "") + (c.threads ? " / " + c.threads : ""),
+    "内存": m.totalGB ? m.totalGB + " GB" : "", "可用内存": m.freeGB ? m.freeGB + " GB" : ""
+  }) + '</div>');
+
+  if (d.volumes && d.volumes.length) {
+    out.push('<div class="card"><h3>磁盘空间</h3>' + d.volumes.map(function(v){
+      var pct = v.sizeGB ? Math.min(100, Math.round((v.sizeGB - v.freeGB) / v.sizeGB * 100)) : 0;
+      var cls = pct >= 90 ? "hi" : (pct >= 80 ? "mid" : "");
+      return '<div class="diskbox"><div class="t">' + esc(v.letter + ":") + ' ' + esc(v.label || "") +
+        ' <span style="color:#6b6b6b;font-weight:400">' + esc(v.fs) + '</span></div>' +
+        '<div style="color:#4a4a4a">总 ' + v.sizeGB + ' GB · 可用 ' + v.freeGB + ' GB · 已用 ' + pct + '%</div>' +
+        '<div class="bar"><i class="' + cls + '" style="width:' + pct + '%"></i></div></div>';
+    }).join("") + '</div>');
+  }
+
+  if (d.disks && d.disks.length) {
+    out.push('<div class="card"><h3>物理磁盘</h3><table><thead><tr><th>型号</th><th style="width:120px">容量</th><th style="width:150px">类型</th><th style="width:100px">状态</th></tr></thead><tbody>' +
+      d.disks.map(function(k){
+        return '<tr><td>' + esc(k.model) + '</td><td>' + k.sizeGB + ' GB</td><td style="color:#666">' + esc(k.type) + '</td><td>' + esc(k.status) + '</td></tr>';
+      }).join("") + '</tbody></table></div>');
+  }
+
+  if (d.net && d.net.length) {
+    out.push('<div class="card"><h3>网络适配器</h3><table><thead><tr><th>名称</th><th>状态</th><th>IP</th><th>网关</th><th>DNS</th></tr></thead><tbody>' +
+      d.net.map(function(n){
+        return '<tr><td>' + esc(n.name) + '</td><td>' + esc(n.status) + '</td><td class="mono">' + esc((n.ipv4||[]).join(", ")) +
+          '</td><td class="mono">' + esc((n.gateway||[]).join(", ")) + '</td><td class="mono">' + esc((n.dns||[]).join(", ")) + '</td></tr>';
+      }).join("") + '</tbody></table></div>');
+  }
+
+  if (d.problems && d.problems.length) {
+    out.push('<div class="card"><h3>驱动异常设备（' + d.problems.length + '）</h3><table><thead><tr><th>设备</th><th>代码</th><th>状态</th></tr></thead><tbody>' +
+      d.problems.slice(0, 30).map(function(p){
+        return '<tr><td>' + esc(p.name) + '</td><td class="mono">' + esc(p.code) + '</td><td>' + esc(p.status) + '</td></tr>';
+      }).join("") + '</tbody></table></div>');
+  }
+
+  if (d.errors && d.errors.length) {
+    out.push('<div class="card"><h3>近 3 天系统错误（' + d.errors.length + '）</h3><table><thead><tr><th style="width:150px">时间</th><th>来源</th><th>事件</th><th>内容</th></tr></thead><tbody>' +
+      d.errors.slice(0, 20).map(function(p){
+        return '<tr><td class="mono">' + esc(p.time) + '</td><td>' + esc(p.source) + '</td><td class="mono">' + esc(p.id) + '</td><td style="color:#555">' +
+          esc((p.msg || "").slice(0, 160)) + '</td></tr>';
+      }).join("") + '</tbody></table></div>');
+  }
+
+  if (d.hotfix && d.hotfix.length) {
+    out.push('<div class="card"><h3>最近安装的更新</h3><div style="color:#444;line-height:1.9">' +
+      d.hotfix.slice(0, 12).map(function(h){ return esc(h.id) + ' <span style="color:#8a8a8a">' + esc(h.date) + '</span>'; }).join("　·　") + '</div></div>');
+  }
+
+  var diag = diagnose(d);
+  if (diag.length) {
+    out.unshift('<div class="card"><h3>自动诊断</h3>' + diag.map(function(x){
+      return '<div class="tip ' + (x.lv === "bad" ? "bad" : (x.lv === "warn" ? "warn" : "")) + '"><b>' + x.t + '</b><br>' + (x.fix || "") + '</div>';
+    }).join("") + '</div>');
+  }
+  $("#sysOut").innerHTML = out.join("");
+  $("#sysHint").textContent = "已读取：" + (o.caption || "系统报告") + (d.collectedAt ? " · 采集于 " + d.collectedAt : "");
+}
+
+function diagnose(d){
+  var out = [];
+  var vols = d.volumes || [];
+  var sysV = vols.filter(function(v){ return String(v.letter).toUpperCase() === "C"; })[0];
+  if (sysV && sysV.sizeGB && (sysV.freeGB / sysV.sizeGB) < 0.1) {
+    out.push({ lv: "warn", t: "系统盘 C: 只剩 " + sysV.freeGB + " GB（不足 10%）", fix: "先腾空间再谈修系统：cleanmgr 清临时文件，DISM /Online /Cleanup-Image /StartComponentCleanup 清组件存储。" });
+  }
+  var f = d.firmware || {};
+  if (f.mode && /UEFI/i.test(f.mode) && f.secureBoot === false) {
+    out.push({ lv: "info", t: "UEFI 机器但 Secure Boot 处于关闭状态", fix: "装 Windows 11 建议在 BIOS 打开；只是拿这台 U 盘启动 Linux 时，关着更方便。" });
+  }
+  if (f.mode && !/UEFI/i.test(f.mode)) {
+    out.push({ lv: "warn", t: "系统跑在 Legacy（CSM）模式", fix: "如果哪天要重装 Windows 11，需要先在 BIOS 切到 UEFI 再装，否则更新和安全启动都会受限。" });
+  }
+  if ((d.problems || []).length) {
+    out.push({ lv: "warn", t: "有 " + d.problems.length + " 个设备驱动不正常", fix: "设备管理器里找黄色感叹号；网卡/无线网卡异常优先装主板官方驱动（Realtek RTL8111 / 8811CU）。" });
+  }
+  if ((d.errors || []).length >= 5) {
+    out.push({ lv: "warn", t: "近期系统日志有 " + d.errors.length + " 条错误事件", fix: "sfc /scannow → DISM /Online /Cleanup-Image /RestoreHealth → chkdsk C: /f，然后重启再看。" });
+  }
+  var noNet = (d.net || []).every(function(n){ return !(n.ipv4 || []).length; });
+  if ((d.net || []).length && noNet) {
+    out.push({ lv: "bad", t: "没有任何网卡拿到 IP 地址", fix: "先 ping 127.0.0.1 确认协议栈；再检查网线/路由器 DHCP；必要时 netsh int ip reset 后重启。" });
+  }
+  return out;
+}
+
+function renderRaw(txt){
+  $("#sysOut").innerHTML = '<div class="card"><h3>文本报告</h3><pre style="max-height:60vh">' + esc(txt) + '</pre></div>';
+  $("#sysHint").textContent = "已导入纯文本报告（不是 JSON，按原文显示）";
+}
+
+$("#btnPick").addEventListener("click", function(){ $("#fileSys").click(); });
+$("#btnPickClear").addEventListener("click", function(){
+  state.sys = null; state.raw = ""; $("#sysOut").innerHTML = ""; $("#sysHint").textContent = "";
+});
+$("#fileSys").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var txt = String(rd.result || "");
+    try { var j = JSON.parse(txt); state.sys = j; renderSys(j); }
+    catch (err) { state.raw = txt; renderRaw(txt); }
+  };
+  rd.readAsText(f, "utf-8");
+  e.target.value = "";
+});
+
+/* ---------- 报告 ---------- */
+function buildReport(){
+  var L = [];
+  L.push("豆包修复系统 · 诊断报告");
+  L.push("生成时间：" + new Date().toLocaleString());
+  L.push("页面地址：" + location.href);
+  L.push("");
+  L.push("== 一、网络体检 ==");
+  if (!state.probes.length) L.push("（未执行）");
+  else {
+    state.probes.forEach(function(p){
+      L.push("  " + (p.ok ? "[通]  " : "[不通]") + " " + p.name + "  " + p.ms + " ms  " + (p.ok ? "" : (p.err || "")));
+    });
+    L.push("  结论：" + (state.verdict ? state.verdict.text : ""));
+  }
+  L.push("");
+  L.push("== 二、系统读取 ==");
+  var d = state.sys;
+  if (!d) { L.push(state.raw ? state.raw : "（未导入系统报告）"); }
+  else {
+    var o = d.os || {}, f = d.firmware || {}, c = d.cpu || {}, m = d.memory || {};
+    L.push("  系统：" + (o.caption || "") + "  " + (o.version || "") + " build " + (o.build || ""));
+    L.push("  启动模式：" + (f.mode || "?") + "   Secure Boot：" + (f.secureBoot === true ? "开" : f.secureBoot === false ? "关" : "未知"));
+    L.push("  CPU：" + (c.name || "") + "   内存：" + (m.totalGB || "?") + " GB（可用 " + (m.freeGB || "?") + " GB）");
+    (d.volumes || []).forEach(function(v){ L.push("  磁盘 " + v.letter + ": " + (v.label || "") + " " + v.fs + " " + v.sizeGB + "GB / 可用 " + v.freeGB + "GB"); });
+    (d.problems || []).forEach(function(p){ L.push("  驱动异常：" + p.name + " (代码 " + p.code + ")"); });
+    var dg = diagnose(d);
+    if (dg.length) { L.push(""); L.push("  自动诊断："); dg.forEach(function(x){ L.push("   - " + x.t + " | " + (x.fix || "")); }); }
+  }
+  L.push("");
+  L.push("== 三、环境 ==");
+  L.push("  浏览器：" + navigator.userAgent);
+  L.push("  在线状态：" + (navigator.onLine ? "在线" : "离线"));
+  return L.join("\n");
+}
+
+$("#btnMakeReport").addEventListener("click", function(){
+  $("#reportBox").value = buildReport();
+  $("#sbLeft").textContent = "报告已生成";
+});
+$("#btnCopyReport").addEventListener("click", function(){
+  var t = $("#reportBox").value || buildReport();
+  $("#reportBox").value = t; copyText(t, null);
+  $("#sbLeft").textContent = "已复制到剪贴板";
+});
+$("#btnSaveReport").addEventListener("click", function(){
+  var t = $("#reportBox").value || buildReport();
+  $("#reportBox").value = t;
+  var blob = new Blob([t], { type: "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "修复报告_" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + ".txt";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+});
+
+/* ---------- 退出修复系统（Ctrl+Esc / 右上角按钮） ---------- */
+function exitApp(){
+  // 先骗浏览器：把当前窗口标记为“脚本打开的”，再关，成功率最高
+  try { window.open("", "_self"); } catch (e) {}
+  try { window.close(); } catch (e) {}
+  setTimeout(function(){
+    var o = document.getElementById("exitOverlay");
+    if (o) o.classList.add("show");
+  }, 600);
+}
+$("#btnExit").addEventListener("click", function(e){ e.preventDefault(); exitApp(); });
+$("#btnExit2").addEventListener("click", exitApp);
+document.addEventListener("keydown", function(e){
+  var k = e.key || "";
+  if ((e.ctrlKey || e.metaKey) && (k === "Escape" || k === "Esc" || e.keyCode === 27)) {
+    e.preventDefault();
+    exitApp();
+  }
+});
+
+/* ---------- 启动 ---------- */
+if (navigator.onLine) { setLed("", "在线，未体检"); } else { setLed("bad", "系统报告离线"); }
+window.addEventListener("online", function(){ setLed("", "网络已恢复，可重新体检"); });
+window.addEventListener("offline", function(){ setLed("bad", "离线"); });
+setTimeout(runProbes, 800);
+</script>
+</body>
+</html>
