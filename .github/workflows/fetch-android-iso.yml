@@ -1,0 +1,52 @@
+name: fetch-android-iso
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载 Bliss OS ISO
+        run: |
+          set -eux
+          FILE=Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso
+          DIRQ=project/blissos-x86/Official/BlissOS16/FOSS/Generic
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          ok=0
+          for h in netix master liquidtelecom jaist nchc versaweb pilotfiber iweb phoenix gigenet astuteinternet; do
+            base="https://$h.dl.sourceforge.net/$DIRQ/$FILE"
+            echo "尝试 $base"
+            if curl -L --fail --retry 2 --retry-delay 5 -A "$UA" -o iso.part "$base"; then
+              sz=$(stat -c%s iso.part 2>/dev/null || echo 0)
+              echo "下载得到 $sz 字节"
+              if [ "$sz" -gt 1000000000 ]; then ok=1; break; fi
+            fi
+          done
+          if [ "$ok" != "1" ]; then
+            echo "== 全部 dl 节点失败，改试 downloads.sourceforge.net =="
+            if curl -L --fail --retry 3 --retry-delay 5 -A "$UA" -o iso.part "https://downloads.sourceforge.net/$DIRQ/$FILE"; then
+              ok=1
+            fi
+          fi
+          if [ "$ok" != "1" ]; then echo "下载失败"; exit 1; fi
+          mv iso.part "$FILE"
+          ls -l "$FILE"
+          sha256sum "$FILE" | tee "$FILE.sha256"
+          curl -sSL --max-time 30 -o official.sha256 "https://downloads.sourceforge.net/$DIRQ/$FILE.sha256" || true
+          [ -f official.sha256 ] && cat official.sha256 || true
+          split -b 1900M -d "$FILE" "$FILE.part."
+          ls -l "$FILE".part.*
+
+      - name: 发布到 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eux
+          FILE=Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso
+          gh release view android-iso >/dev/null 2>&1 || gh release create android-iso --title "Android ISO · Bliss OS 16.9.7" --notes "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso（Android 13，内核 6.x）。按 1.9 GB 切分成多卷，下载全部 part 后按数字顺序合并，再核对 sha256。"
+          gh release upload android-iso "$FILE".part.* "$FILE".sha256 --clobber
