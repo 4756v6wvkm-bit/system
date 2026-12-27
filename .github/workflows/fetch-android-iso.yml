@@ -10,36 +10,47 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: 下载 Bliss OS ISO
+      - name: 下载 Android ISO（多源自动尝试）
         run: |
-          set -eux
-          FILE=Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso
-          DIRQ=project/blissos-x86/Official/BlissOS16/FOSS/Generic
+          set -u
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-          ok=0
-          for h in netix master liquidtelecom jaist nchc versaweb pilotfiber iweb phoenix gigenet astuteinternet; do
-            base="https://$h.dl.sourceforge.net/$DIRQ/$FILE"
-            echo "尝试 $base"
-            if curl -L --fail --retry 2 --retry-delay 5 -A "$UA" -o iso.part "$base"; then
-              sz=$(stat -c%s iso.part 2>/dev/null || echo 0)
-              echo "下载得到 $sz 字节"
-              if [ "$sz" -gt 1000000000 ]; then ok=1; break; fi
-            fi
+          try_get () {
+            url="$1"; out="$2"
+            echo "→ $url"
+            curl -L --fail --retry 2 --retry-delay 5 -A "$UA" --max-time 2400 -o "$out" "$url" || return 1
+            sz=$(stat -c%s "$out" 2>/dev/null || echo 0)
+            echo "  下载到 $sz 字节"
+            [ "$sz" -gt 400000000 ]
+          }
+          got=0
+          for u in \
+            "https://mirrors.xtom.com/osdn/android-x86/71931/android-x86_64-9.0-r2.iso" \
+            "https://mirrors.xtom.com/osdn/android-x86/71931/android-x86-9.0-r2.iso" \
+            "https://mirrors.tuna.tsinghua.edu.cn/osdn/android-x86/71931/android-x86_64-9.0-r2.iso" \
+            "https://mirrors.ustc.edu.cn/osdn/android-x86/71931/android-x86_64-9.0-r2.iso" \
+            "https://mirrors.bfsu.edu.cn/osdn/android-x86/71931/android-x86_64-9.0-r2.iso" \
+            "https://mirrors.nju.edu.cn/osdn/android-x86/71931/android-x86_64-9.0-r2.iso" ; do
+            if try_get "$u" iso.tmp; then mv iso.tmp android-x86_64-9.0-r2.iso; got=1; break; fi
           done
-          if [ "$ok" != "1" ]; then
-            echo "== 全部 dl 节点失败，改试 downloads.sourceforge.net =="
-            if curl -L --fail --retry 3 --retry-delay 5 -A "$UA" -o iso.part "https://downloads.sourceforge.net/$DIRQ/$FILE"; then
-              ok=1
-            fi
+          if [ "$got" = 0 ]; then
+            echo "== 静态镜像全失败，转 archive.org =="
+            ids=$(curl -s -m 60 -A "$UA" "https://archive.org/advancedsearch.php?q=android-x86&fl%5B%5D=identifier&rows=60&output=json" \
+              | python3 -c "import sys,json;d=json.load(sys.stdin);print('\n'.join(x['identifier'] for x in d['response']['docs']))" 2>/dev/null || true)
+            echo "候选条目:"; echo "$ids" | head -20
+            for id in $ids; do
+              f=$(curl -s -m 60 -A "$UA" "https://archive.org/metadata/$id" \
+                | python3 -c "import sys,json;d=json.load(sys.stdin);fs=[x['name'] for x in d.get('files',[]) if x.get('name','').lower().endswith('.iso')];print(fs[0] if fs else '')" 2>/dev/null || true)
+              [ -z "$f" ] && continue
+              echo "条目 $id 有 ISO: $f"
+              if try_get "https://archive.org/download/$id/$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$f")" iso.tmp; then
+                mv iso.tmp "$f"; got=1; break
+              fi
+            done
           fi
-          if [ "$ok" != "1" ]; then echo "下载失败"; exit 1; fi
-          mv iso.part "$FILE"
-          ls -l "$FILE"
-          sha256sum "$FILE" | tee "$FILE.sha256"
-          curl -sSL --max-time 30 -o official.sha256 "https://downloads.sourceforge.net/$DIRQ/$FILE.sha256" || true
-          [ -f official.sha256 ] && cat official.sha256 || true
-          split -b 1900M -d "$FILE" "$FILE.part."
-          ls -l "$FILE".part.*
+          if [ "$got" = 0 ]; then echo "所有源都失败"; exit 1; fi
+          ls -l *.iso
+          sha256sum *.iso | tee iso.sha256
+          echo "ISO_NAME=$(ls *.iso | head -1)" >> "$GITHUB_ENV"
 
       - name: 发布到 Release
         env:
@@ -47,6 +58,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -eux
-          FILE=Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso
-          gh release view android-iso >/dev/null 2>&1 || gh release create android-iso --title "Android ISO · Bliss OS 16.9.7" --notes "Bliss-v16.9.7-x86_64-OFFICIAL-foss-20241011.iso（Android 13，内核 6.x）。按 1.9 GB 切分成多卷，下载全部 part 后按数字顺序合并，再核对 sha256。"
-          gh release upload android-iso "$FILE".part.* "$FILE".sha256 --clobber
+          gh release view android-iso >/dev/null 2>&1 || gh release create android-iso --title "Android ISO（Android-x86 / Bliss OS）" --notes "从镜像源直取的原版 ISO，附带 sha256。放进 U 盘后用 android\\整合Android.ps1 一键解包到 F:\\android。"
+          gh release upload android-iso *.iso iso.sha256 --clobber
