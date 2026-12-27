@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆包 U 盘系统 · 下载中心</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:#f3f3f3;color:#1b1b1b;line-height:1.6}
+  .titlebar{background:linear-gradient(90deg,#0a4a86,#1a73c9);color:#fff;padding:16px 26px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .logo{width:32px;height:32px;border-radius:8px;background:#fff;display:grid;place-items:center;color:#1a73c9;font-weight:700}
+  .titlebar h1{font-size:18px;font-weight:600;letter-spacing:.4px}
+  .titlebar .who{font-size:12.5px;opacity:.85;margin-left:auto}
+  .wrap{max-width:1040px;margin:24px auto 60px;padding:0 20px}
+  .hero{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:20px 22px;margin-bottom:20px}
+  .hero h2{font-size:19px;font-weight:600;margin-bottom:6px}
+  .hero p{color:#555;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px}
+  .card{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:8px}
+  .card h3{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card .ico{width:34px;height:34px}
+  .card p{font-size:13.5px;color:#5a5a5a;flex:1}
+  .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#e8f2fd;color:#1668c9;border:1px solid #cfe3fa}
+  .tag.warn{background:#fff4e5;color:#a15c00;border-color:#ffd9a8}
+  .tag.ok{background:#e9f7ee;color:#12793c;border-color:#c6ecd3}
+  .btn{display:inline-block;text-align:center;text-decoration:none;font-size:13.5px;padding:8px 14px;border-radius:4px;background:#1a73c9;color:#fff;border:1px solid #1668c9}
+  .btn:hover{background:#1665b4}
+  .btn.ghost{background:#fff;color:#1668c9}
+  .btn.ghost:hover{background:#eef6ff}
+  h2.sec{font-size:17px;margin:30px 0 10px;padding-left:10px;border-left:4px solid #1a73c9}
+  pre{background:#0d1117;color:#d7e2ee;padding:14px 16px;border-radius:6px;overflow:auto;font-size:13px;line-height:1.55}
+  code{font-family:Consolas,"Courier New",monospace}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e2e2;border-radius:6px;overflow:hidden;font-size:13.5px}
+  th,td{padding:9px 12px;border-bottom:1px solid #eee;text-align:left}
+  th{background:#f7f9fc;font-weight:600}
+  tr:last-child td{border-bottom:none}
+  ul{padding-left:20px;font-size:14px;color:#444}
+  li{margin:4px 0}
+  .foot{margin-top:34px;padding-top:14px;border-top:1px solid #e0e0e0;font-size:12.5px;color:#888}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="logo">豆</div>
+  <h1>豆包 U 盘系统 · 下载中心</h1>
+  <span class="who">4756v6wvkm-bit / system</span>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h2>一个 U 盘，三套系统 + 一个修复台</h2>
+    <p>开机先看到图标选择中心（企鹅 = Linux、机器人 = Android、扳手 = 修复台），方向键选、回车进。
+       本页提供系统包下载、修复台在线预览，以及 Android 镜像的接入步骤。</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><img class="ico" src="system/boot/grub/themes/doubao/icons/os_linux.png" alt="">优麒麟 Linux</h3>
+      <p>Ubuntu Kylin 24.04 LTS，内核 6.8，默认中文、UKUI 桌面、可持久化保存。</p>
+      <span class="tag ok">已就位</span>
+      <a class="btn ghost" href="system/boot/grub/grub.cfg">看启动参数</a>
+    </div>
+    <div class="card">
+      <h3><img class="ico" src="system/boot/grub/themes/doubao/icons/os_android.png" alt="">Android</h3>
+      <p>Android-x86 / Bliss OS。ISO 需自备（镜像站在国内被 Cloudflare 拦），U 盘根目录放好后用脚本一键整合。</p>
+      <span class="tag warn">待放 ISO</span>
+      <a class="btn ghost" href="system/android/整合Android.ps1">下载整合脚本</a>
+    </div>
+    <div class="card">
+      <h3><img class="ico" src="system/boot/grub/themes/doubao/icons/os_repair.png" alt="">修复台</h3>
+      <p>纯网页诊断台：网络体检、系统读取、引导修复、常见故障、诊断报告。不装软件、不联网也能开。</p>
+      <span class="tag ok">在线可用</span>
+      <a class="btn" href="system/repair/index.html">打开修复台</a>
+    </div>
+  </div>
+
+  <h2 class="sec">下载</h2>
+  <table>
+    <tr><th style="width:34%">文件</th><th>说明</th><th style="width:20%">下载</th></tr>
+    <tr>
+      <td><code>system.zip</code></td>
+      <td>整套系统的“配置层”：开机菜单、图标主题、修复台、安装脚本、Android 整合脚本、说明文档（约 90 KB）</td>
+      <td><a class="btn" href="https://github.com/4756v6vkm-bit/system/releases/latest/download/system.zip">下载</a></td>
+    </tr>
+    <tr>
+      <td><code>system/boot/grub/grub.cfg</code></td>
+      <td>开机图标菜单（6 项，含 Android 条件项与旧结构保底项）</td>
+      <td><a class="btn ghost" href="system/boot/grub/grub.cfg">看 / 存</a></td>
+    </tr>
+    <tr>
+      <td><code>system/scripts/</code></td>
+      <td>make-persist.sh（建持久化）、install-repair-mode.sh（装热键与图标）、install-apps.sh（装 Edge + 杀毒 + 桌面图标）</td>
+      <td><a class="btn ghost" href="system/scripts/make-persist.sh">逐个看</a></td>
+    </tr>
+    <tr>
+      <td><code>system/android/</code></td>
+      <td>整合Android.ps1 + 说明：把 ISO 挂载、复制进 U 盘、核对 kernel / initrd.img / system.sfs</td>
+      <td><a class="btn ghost" href="system/android/整合Android.ps1">下载</a></td>
+    </tr>
+    <tr>
+      <td><code>system/docs/系统说明.txt</code></td>
+      <td>开机怎么选、文件夹怎么分类、热键、持久化命令</td>
+      <td><a class="btn ghost" href="system/docs/系统说明.txt">查看</a></td>
+    </tr>
+  </table>
+  <p style="font-size:12.5px;color:#888;margin-top:8px">
+    说明：Linux 镜像本体是 3.6 GB（squashfs），Android ISO 约 0.9~1.4 GB，都超过 GitHub 单文件 100 MB 限制，
+    不能放在仓库或 Pages 里；大文件走 U 盘本地或 Release 附件。
+  </p>
+
+  <h2 class="sec">U 盘目录长这样</h2>
+<pre><code>F:\
+├─ kylin\            优麒麟 24.04（casper 17 个文件 / 3.63 GB）
+├─ android\          Android（kernel / initrd.img / system.sfs）
+├─ repair\           浏览器修复台
+├─ apps\             Edge 安装包
+├─ boot\grub\        开机菜单 + themes\doubao（图标主题）
+├─ EFI\              UEFI 引导
+└─ 系统说明.txt</code></pre>
+
+  <h2 class="sec">Android 怎么接进来</h2>
+  <ul>
+    <li>1. 下 ISO：<code>Bliss OS 15/16</code>（内核 6.x，适配 12 代酷睿 / UHD 730）→ https://blissos.org</li>
+    <li>2. 放好 ISO（比如 <code>D:\bliss.iso</code>），双击 U 盘里的 <code>android\整合Android.ps1</code></li>
+    <li>3. 脚本自动挂载、复制到 <code>F:\android\</code>、核对三个关键文件</li>
+    <li>4. 重启 → 开机菜单第 2 项（安卓机器人图标）自动出现，因为 grub.cfg 里的条件就是 <code>[ -f /android/kernel ]</code></li>
+  </ul>
+
+  <h2 class="sec">持久化（装的东西能留住）</h2>
+  <ul>
+    <li>U 盘根目录必须有 <code>casper-rw</code> 这个文件；没有就是“只读试用”，重启全丢。</li>
+    <li>进 Linux 后执行一次（U 盘慢，8~15 分钟）：</li>
+  </ul>
+<pre><code>sudo bash /cdrom/make-persist.sh     # 建 casper-rw
+sudo reboot                          # 重启，菜单选 1
+sudo bash /cdrom/install-repair-mode.sh   # 装 Alt+Esc 热键 + 桌面图标
+sudo bash /cdrom/install-apps.sh          # 装 Edge + ClamAV/ClamTK + 桌面图标</code></pre>
+
+  <div class="foot">
+    仓库：<a href="https://github.com/4756v6wvkm-bit/system">4756v6wvkm-bit/system</a> ·
+    页面由 GitHub Pages 提供 · 图标与主题为本地生成的真实 PNG
+  </div>
+
+</div>
+</body>
+</html>
