@@ -1,0 +1,47 @@
+# 豆包多系统启动中心 —— GRUB 主题（ASCII 版，避免默认字体缺中文字形）
+
+desktop-color: "#0b0f14"
+
+title-text: "System Boot Center"
+title-color: "#e6edf3"
+title-height: 64
+title-top: 2%
+
++ boot_menu {
+    left = 10%
+    top = 18%
+    width = 80%
+    height = 54%
+
+    item_color = "#c9d1d9"
+    selected_item_color = "#ffffff"
+    item_height = 52
+    item_padding = 14
+    item_spacing = 10
+
+    icon_width = 40
+    icon_height = 40
+    item_icon_space = 18
+
+    selected_item_pixmap_style = "select_*.png"
+
+    scrollbar = false
+}
+
++ label {
+    left = 0
+    top = 76%
+    width = 100%
+    align = "center"
+    color = "#8b949e"
+    text = "Up / Down : choose      Enter : boot      e : edit      c : grub console"
+}
+
++ label {
+    id = "__timeout__"
+    left = 0
+    top = 84%
+    width = 100%
+    align = "center"
+    color = "#58a6ff"
+}
